@@ -47,6 +47,7 @@ class ChangeLogService(
     private val releaseNotifySlackToken: String? = null,
     identityResolveUrl: String? = null,
     releaseSubscribersUrl: String? = null,
+    releaseSubscribers: String? = null,
 ) {
 
     private val gitService = GitService(tagSorter, tagPattern, pathExcludePattern)
@@ -75,10 +76,17 @@ class ChangeLogService(
         null
     }
 
-    private val releaseMentionService = if (releaseSubscribersUrl != null && releaseNotifySlackToken != null) {
+    private val readSubscribersFile: (suspend () -> String?)? = when {
+        // Passed in by changelog-cli-action, which gets the file from a private action: no token needed.
+        releaseSubscribers != null -> ({ releaseSubscribers })
+        releaseSubscribersUrl != null -> ({ gitHubService.getRawFile(releaseSubscribersUrl) })
+        else -> null
+    }
+
+    private val releaseMentionService = if (readSubscribersFile != null && releaseNotifySlackToken != null) {
         ReleaseMentionService(
             slackToken = releaseNotifySlackToken,
-            subscribersUrl = releaseSubscribersUrl,
+            readSubscribersFile = readSubscribersFile,
             gitHubService = gitHubService,
             identityResolver = identityResolver
         )

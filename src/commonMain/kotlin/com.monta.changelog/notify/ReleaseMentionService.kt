@@ -121,10 +121,13 @@ internal fun buildReleaseMentionBlocks(changeLog: ChangeLog, lines: List<String>
  * Tags the people who opted in to release mentions (listed in the subscribers file) as a reply in
  * the changelog's Slack thread. A reply rather than an edit: Slack only notifies on mentions in new
  * messages. Posts nothing when no subscriber has changes in the release.
+ *
+ * [readSubscribersFile] gives the file's text: the contents changelog-cli-action passes in from the private
+ * release-subscribers action, or else a read of the subscribers URL.
  */
 class ReleaseMentionService(
     private val slackToken: String,
-    private val subscribersUrl: String,
+    private val readSubscribersFile: suspend () -> String?,
     private val gitHubService: GitHubService,
     private val identityResolver: IdentityResolver? = null,
 ) {
@@ -135,7 +138,7 @@ class ReleaseMentionService(
         slackChannel: String,
         slackThreadTs: String,
     ) {
-        val subscribers = parseSubscribers(gitHubService.getRawFile(subscribersUrl))
+        val subscribers = parseSubscribers(readSubscribersFile())
         if (subscribers.isEmpty()) {
             DebugLogger.debug("No release subscribers, skipping release mentions")
             return
