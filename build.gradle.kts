@@ -127,6 +127,8 @@ kotlin {
                 implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
                 // Semver parser
                 implementation("io.github.z4kn4fein:semver:3.1.0")
+                // SHA-256, to compare logins with the hashed release subscribers file
+                implementation("org.kotlincrypto.hash:sha2:0.8.0")
             }
         }
         val commonTest by getting {

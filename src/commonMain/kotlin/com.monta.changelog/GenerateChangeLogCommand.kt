@@ -180,9 +180,9 @@ class GenerateChangeLogCommand : CliktCommand() {
     )
 
     private val releaseSubscribersUrl: String by option(
-        help = "GitHub contents API URL of a JSON file ({\"logins\": [...]}) listing the GitHub logins of people who want " +
-            "to be tagged in the changelog's Slack thread when a production release ships their changes. Read with " +
-            "CHANGELOG_GITHUB_TOKEN; set it empty to turn release mentions off",
+        help = "GitHub contents API URL of a JSON file ({\"loginSha256\": [...]}) listing the SHA-256 of the lowercased " +
+            "GitHub logins of people who want to be tagged in the changelog's Slack thread when a production release " +
+            "ships their changes. Read with CHANGELOG_GITHUB_TOKEN; set it empty to turn release mentions off",
         envvar = "CHANGELOG_RELEASE_SUBSCRIBERS_URL"
     ).default(DEFAULT_RELEASE_SUBSCRIBERS_URL)
 
@@ -272,9 +272,10 @@ class GenerateChangeLogCommand : CliktCommand() {
     private fun String?.valueOrNull() = if (this.isNullOrBlank()) null else this
 
     private companion object {
-        // Published by Monta Reviews (reviews.vpn.monta.app/me), where people opt in.
+        // Published by Monta Reviews (reviews.vpn.monta.app/me), where people opt in. In this public repo, so every
+        // release job's own token can read it.
         const val DEFAULT_RELEASE_SUBSCRIBERS_URL =
-            "https://api.github.com/repos/monta-app/tool-reviews/contents/subscribers.json?ref=release-subscribers"
+            "https://api.github.com/repos/monta-app/changelog-cli/contents/subscribers.json?ref=release-subscribers"
     }
 
     sealed class PrintingConfig(name: String) : OptionGroup(name) {
