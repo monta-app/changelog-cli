@@ -40,6 +40,7 @@ CHANGELOG_MONITORING_URLS # Comma-separated list of dashboard/monitoring URLs fo
 CHANGELOG_RELEASE_NOTIFY_CHANNEL # Slack channel ID or name to post a release notification to, tagging PR authors/approvers and linking the monitoring URLs [optional, requires CHANGELOG_SLACK_TOKEN]
 CHANGELOG_IDENTITY_RESOLVE_URL # URL of an internal identity-resolution API mapping GitHub logins to Slack user IDs/emails, for more reliable contributor tagging [optional]
 CHANGELOG_RELEASE_SUBSCRIBERS_URL # GitHub contents API URL of the opted-in release subscribers file; empty turns release mentions off [optional, defaults to the Monta Reviews list]
+CHANGELOG_RELEASE_SUBSCRIBERS # Contents of the release subscribers file; when set, used instead of reading CHANGELOG_RELEASE_SUBSCRIBERS_URL [optional]
 ```
 
 At least one of `CHANGELOG_SLACK_CHANNEL_NAME` and `CHANGELOG_SLACK_CHANNELS` is required if output is set to `slack`
