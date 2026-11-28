@@ -115,10 +115,8 @@ If nothing resolves a Slack account, the contributor falls back to a GitHub prof
 
 People can ask to be tagged when a release ships their changes, by turning on *Release notifications* on their
 [Monta Reviews](https://reviews.vpn.monta.app/me) profile. Monta Reviews publishes their GitHub logins to
-`subscribers.json` on the `release-subscribers` branch of this repository, and `CHANGELOG_RELEASE_SUBSCRIBERS_URL`
-points there by default. The repository is public so every release job's own token can read the file, so it holds
-each login's SHA-256 (of the lowercased login, hex) rather than the login: `{"loginSha256": ["2bd806c9…"]}`. The CLI
-hashes each contributor's login the same way to compare. A file with plain `logins` is still read.
+`subscribers.json` on the `release-subscribers` branch of `monta-app/tool-reviews` (`{"logins": ["alice"]}`), and
+`CHANGELOG_RELEASE_SUBSCRIBERS_URL` points there by default.
 
 On a `production` or `internal` stage with `CHANGELOG_OUTPUT=slack`, the CLI reads that file with
 `CHANGELOG_GITHUB_TOKEN` and replies in the changelog's Slack thread, tagging each subscriber who authored or

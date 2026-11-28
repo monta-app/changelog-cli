@@ -26,23 +26,9 @@ class ReleaseMentionServiceTest :
     StringSpec({
 
         "parseSubscribers lowercases logins and treats a missing or malformed file as nobody" {
-            val legacy = parseSubscribers("""{"logins":["Alice","bob"]}""")
-            legacy.includes("alice") shouldBe true
-            legacy.includes("BOB") shouldBe true
-            legacy.includes("carol") shouldBe false
-            parseSubscribers(null).isEmpty() shouldBe true
-            parseSubscribers("not json").isEmpty() shouldBe true
-        }
-
-        "parseSubscribers reads the hashed file Monta Reviews publishes, matching logins in any casing" {
-            // SHA-256 of "alice", hex: the value tool-reviews' hashLogin writes
-            val aliceHash = "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90"
-            hashLogin("Alice") shouldBe aliceHash
-            hashLogin("@alice") shouldBe aliceHash
-
-            val subscribers = parseSubscribers("""{"loginSha256":["${aliceHash.uppercase()}"]}""")
-            subscribers.includes("ALICE") shouldBe true
-            subscribers.includes("bob") shouldBe false
+            parseSubscribers("""{"logins":["Alice","bob"]}""") shouldBe setOf("alice", "bob")
+            parseSubscribers(null) shouldBe emptySet()
+            parseSubscribers("not json") shouldBe emptySet()
         }
 
         "selectReleaseMentions keeps subscribed authors and co-authors, never approvers or non-subscribers" {
@@ -55,7 +41,7 @@ class ReleaseMentionServiceTest :
                     contributor(null, setOf(5), coAuthor = true)
                 ),
                 triggeredBy = null,
-                subscribers = ReleaseSubscribers.ofLogins("alice", "bob", "carol")
+                subscribers = setOf("alice", "bob", "carol")
             )
 
             mentions shouldContainExactly listOf(
@@ -68,18 +54,18 @@ class ReleaseMentionServiceTest :
             val withPrs = selectReleaseMentions(
                 contributors = listOf(contributor("alice", setOf(1), author = true)),
                 triggeredBy = "@Alice",
-                subscribers = ReleaseSubscribers.ofLogins("alice")
+                subscribers = setOf("alice")
             )
             withPrs shouldContainExactly listOf(ReleaseMention("alice", setOf(1), triggeredRelease = true))
 
             val triggerOnly = selectReleaseMentions(
                 contributors = listOf(contributor("bob", setOf(1), approver = true)),
                 triggeredBy = "bob",
-                subscribers = ReleaseSubscribers.ofLogins("bob")
+                subscribers = setOf("bob")
             )
             triggerOnly shouldContainExactly listOf(ReleaseMention("bob", emptySet(), triggeredRelease = true))
 
-            selectReleaseMentions(emptyList(), triggeredBy = "erin", subscribers = ReleaseSubscribers.ofLogins("alice")).shouldBeEmpty()
+            selectReleaseMentions(emptyList(), triggeredBy = "erin", subscribers = setOf("alice")).shouldBeEmpty()
         }
 
         "selectReleaseMentions tags whoever added automerge to a bot-authored PR, as its author" {
@@ -87,7 +73,7 @@ class ReleaseMentionServiceTest :
             val mentions = selectReleaseMentions(
                 contributors = listOf(contributor("alice", setOf(1), author = true)),
                 triggeredBy = "monta-zipper[bot]",
-                subscribers = ReleaseSubscribers.ofLogins("alice", "jariwiklund"),
+                subscribers = setOf("alice", "jariwiklund"),
                 automergeLabelers = mapOf(2 to "jariwiklund")
             )
 
@@ -101,7 +87,7 @@ class ReleaseMentionServiceTest :
             val mentions = selectReleaseMentions(
                 contributors = listOf(contributor("Alice", setOf(1), author = true)),
                 triggeredBy = "alice",
-                subscribers = ReleaseSubscribers.ofLogins("alice"),
+                subscribers = setOf("alice"),
                 automergeLabelers = mapOf(2 to "alice", 3 to "alice")
             )
 
@@ -112,7 +98,7 @@ class ReleaseMentionServiceTest :
             selectReleaseMentions(
                 contributors = emptyList(),
                 triggeredBy = null,
-                subscribers = ReleaseSubscribers.ofLogins("alice", "renovate[bot]"),
+                subscribers = setOf("alice", "renovate[bot]"),
                 automergeLabelers = mapOf(1 to "bob", 2 to "renovate[bot]")
             ).shouldBeEmpty()
         }

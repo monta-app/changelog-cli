@@ -9,43 +9,22 @@ import com.monta.changelog.printer.slack.SlackUserResolver
 import com.monta.changelog.util.DebugLogger
 import com.monta.changelog.util.json
 import kotlinx.serialization.Serializable
-import org.kotlincrypto.hash.sha2.SHA256
 
 @Serializable
-internal data class ReleaseSubscribersFile(
-    val loginSha256: List<String> = emptyList(),
+internal data class ReleaseSubscribers(
     val logins: List<String> = emptyList(),
 )
 
 /**
- * Who opted in to release mentions. The file is public, so Monta Reviews publishes each login's SHA-256 (of the
- * lowercased login, hex) rather than the login, and a contributor's login is hashed the same way to compare.
+ * The lowercased GitHub logins in a subscribers file; empty for a missing or malformed file.
  */
-internal class ReleaseSubscribers(private val loginHashes: Set<String>) {
-    fun includes(login: String): Boolean = hashLogin(login) in loginHashes
-
-    fun isEmpty(): Boolean = loginHashes.isEmpty()
-
-    companion object {
-        fun ofLogins(vararg logins: String) = ReleaseSubscribers(logins.map(::hashLogin).toSet())
-    }
-}
-
-internal fun hashLogin(login: String): String = SHA256().digest(login.removePrefix("@").lowercase().encodeToByteArray())
-    .joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
-
-/**
- * The subscribers in a subscribers file; nobody for a missing or malformed file. Plain `logins` are still read, hashed,
- * so a file published before the hashing keeps working.
- */
-internal fun parseSubscribers(text: String?): ReleaseSubscribers {
-    if (text.isNullOrBlank()) return ReleaseSubscribers(emptySet())
+internal fun parseSubscribers(text: String?): Set<String> {
+    if (text.isNullOrBlank()) return emptySet()
     return try {
-        val file = json.decodeFromString<ReleaseSubscribersFile>(text)
-        ReleaseSubscribers((file.loginSha256.map { it.lowercase() } + file.logins.map(::hashLogin)).toSet())
+        json.decodeFromString<ReleaseSubscribers>(text).logins.map { it.lowercase() }.toSet()
     } catch (e: Exception) {
         DebugLogger.warn("⚠️  Could not parse the release subscribers file: ${e.message}")
-        ReleaseSubscribers(emptySet())
+        emptySet()
     }
 }
 
@@ -70,7 +49,7 @@ internal data class ReleaseMention(
 internal fun selectReleaseMentions(
     contributors: Collection<Contributor>,
     triggeredBy: String?,
-    subscribers: ReleaseSubscribers,
+    subscribers: Set<String>,
     automergeLabelers: Map<Int, String> = emptyMap(),
 ): List<ReleaseMention> {
     val trigger = triggeredBy?.removePrefix("@")?.lowercase()
@@ -79,7 +58,7 @@ internal fun selectReleaseMentions(
         .mapNotNull { contributor -> contributor.login?.let { it to contributor.prNumbers.toSet() } }
     val queued = automergeLabelers.map { (prNumber, login) -> login to setOf(prNumber) }
     val mentions = (authored + queued)
-        .filter { (login, _) -> subscribers.includes(login) && !GitHubService.isBotActor(login) }
+        .filter { (login, _) -> login.lowercase() in subscribers && !GitHubService.isBotActor(login) }
         .groupBy { (login, _) -> login.lowercase() }
         .map { (key, entries) ->
             ReleaseMention(
@@ -90,7 +69,7 @@ internal fun selectReleaseMentions(
         }
 
     val triggerOnly = trigger != null &&
-        subscribers.includes(trigger) &&
+        trigger in subscribers &&
         mentions.none { it.login.lowercase() == trigger } &&
         !GitHubService.isBotActor(trigger)
 
