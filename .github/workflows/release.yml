@@ -113,6 +113,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Download x64 artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -184,13 +185,17 @@ jobs:
           repository: monta-app/changelog-cli-action
           ssh-key: ${{ secrets.SSH_KEY_MONTA_BOT }}
           fetch-depth: 0
-      - name: Update version in action.yml
+      - name: Update version in action.yml and public/action.yml
         run: |
           VERSION="${{ needs.create-tag-and-build.outputs.new_version }}"
-          sed -i "s|releases/download/v[0-9]*\.[0-9]*\.[0-9]*|releases/download/$VERSION|g" action.yml
+          # public/action.yml is the copy for public repositories, which can't use the private release
+          # subscribers step: both must download the same CLI version.
+          for file in action.yml public/action.yml; do
+            [ -f "$file" ] && sed -i "s|releases/download/v[0-9]*\.[0-9]*\.[0-9]*|releases/download/$VERSION|g" "$file"
+          done
 
           # Show the diff
-          git diff action.yml
+          git diff
       - name: Create or update PR
         env:
           GH_TOKEN: ${{ secrets.MONTA_BOT_TOKEN }}
@@ -208,6 +213,7 @@ jobs:
           # Always start from main and create/update the branch
           git checkout -B "$BRANCH_NAME"
           git add action.yml
+          [ -f public/action.yml ] && git add public/action.yml
           git commit -m "chore: update changelog-cli to $VERSION"
           git push origin "$BRANCH_NAME" --force
 

@@ -186,6 +186,13 @@ class GenerateChangeLogCommand : CliktCommand() {
         envvar = "CHANGELOG_RELEASE_SUBSCRIBERS_URL"
     ).default(DEFAULT_RELEASE_SUBSCRIBERS_URL)
 
+    private val releaseSubscribers: String? by option(
+        help = "Contents of the release subscribers file ({\"logins\": [...]}). When set, it is used instead of reading " +
+            "CHANGELOG_RELEASE_SUBSCRIBERS_URL; changelog-cli-action passes it from the private release-subscribers " +
+            "action, since a job's own token can't read another private repo",
+        envvar = "CHANGELOG_RELEASE_SUBSCRIBERS"
+    )
+
     private val output: PrintingConfig by option(
         help = "Name of the output used for printing the log (defaults to console)",
         envvar = "CHANGELOG_OUTPUT"
@@ -235,7 +242,8 @@ class GenerateChangeLogCommand : CliktCommand() {
                 releaseNotifyChannel = releaseNotifyChannel.valueOrNull(),
                 releaseNotifySlackToken = releaseNotifySlackToken.valueOrNull(),
                 identityResolveUrl = identityResolveUrl.valueOrNull(),
-                releaseSubscribersUrl = releaseSubscribersUrl.valueOrNull()
+                releaseSubscribersUrl = releaseSubscribersUrl.valueOrNull(),
+                releaseSubscribers = releaseSubscribers.valueOrNull()
             )
 
             val commitShaOptions = commitShaOptions
