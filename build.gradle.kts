@@ -266,14 +266,14 @@ val isLinux = hostOs == "Linux"
 
 // Task to build both x64 and ARM64 binaries for Linux (only on Linux hosts)
 if (isLinux) {
-    tasks.register("buildAllLinuxBinaries") {
+    val buildAllLinuxBinaries = tasks.register("buildAllLinuxBinaries") {
         group = "build"
         description = "Build binaries for both Linux x64 and ARM64"
         dependsOn("linkReleaseExecutableHost", "linkReleaseExecutableLinuxArm64")
     }
 
     // Task to copy ARM64 binary with architecture suffix
-    tasks.register<Copy>("copyArm64Binary") {
+    val copyArm64Binary = tasks.register<Copy>("copyArm64Binary") {
         dependsOn("linkReleaseExecutableLinuxArm64")
         from(layout.buildDirectory.file("bin/linuxArm64/releaseExecutable/changelog-cli.kexe"))
         into(layout.buildDirectory.dir("release"))
@@ -281,7 +281,7 @@ if (isLinux) {
     }
 
     // Task to copy x64 binary with architecture suffix
-    tasks.register<Copy>("copyX64Binary") {
+    val copyX64Binary = tasks.register<Copy>("copyX64Binary") {
         dependsOn("linkReleaseExecutableHost")
         from(layout.buildDirectory.file("bin/host/releaseExecutable/changelog-cli.kexe"))
         into(layout.buildDirectory.dir("release"))
@@ -292,6 +292,7 @@ if (isLinux) {
     tasks.register("prepareReleaseBinaries") {
         group = "build"
         description = "Build and organize all release binaries for distribution"
-        dependsOn("buildAllLinuxBinaries", "copyX64Binary", "copyArm64Binary")
+        // Task references, not three name strings: Renovate reads dependsOn("a", "b", "c") as a Maven dependency
+        dependsOn(buildAllLinuxBinaries, copyX64Binary, copyArm64Binary)
     }
 }
