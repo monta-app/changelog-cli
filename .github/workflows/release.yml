@@ -15,17 +15,17 @@ on:
     branches:
       - main
 
-# Prevent concurrent release workflows - second run will wait for first to complete
 concurrency:
   group: release
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   create-tag-and-build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the new version tag with the checkout's GITHUB_TOKEN
     outputs:
       new_version: ${{ steps.create_tag.outputs.new_version }}
       deployment_start_time: ${{ steps.deployment_start.outputs.timestamp }}
@@ -39,25 +39,20 @@ jobs:
       - name: Create new version tag
         id: create_tag
         run: |
-          # Configure git committer
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Get the latest tag
           LATEST_TAG=$(git tag --sort=-version:refname | head -n 1)
           echo "Latest tag: $LATEST_TAG"
 
-          # Parse version numbers (assuming format vMAJOR.MINOR.PATCH)
           VERSION=${LATEST_TAG#v}  # Remove 'v' prefix
           MAJOR=$(echo "$VERSION" | cut -d. -f1)
           MINOR=$(echo "$VERSION" | cut -d. -f2)
           PATCH=$(echo "$VERSION" | cut -d. -f3)
 
-          # Determine version bump type (default to patch for push events)
           BUMP_TYPE="${{ inputs.version_bump || 'patch' }}"
           echo "Version bump type: $BUMP_TYPE"
 
-          # Increment version based on bump type
           case "$BUMP_TYPE" in
             major)
               NEW_MAJOR=$((MAJOR + 1))
@@ -76,10 +71,8 @@ jobs:
           echo "Creating new tag: $NEW_VERSION"
           echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
-          # Create annotated tag
           git tag "$NEW_VERSION" -m "Release $NEW_VERSION" -a
 
-          # Push the tag
           git push origin "$NEW_VERSION"
 
           echo "✅ Successfully created and pushed tag $NEW_VERSION"
@@ -109,6 +102,8 @@ jobs:
   create-release:
     runs-on: ubuntu-latest
     needs: create-tag-and-build
+    permissions:
+      contents: write # uploads the binaries to the release with GITHUB_TOKEN
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -174,6 +169,7 @@ jobs:
   update-action-repo:
     runs-on: linux-arm64
     needs: [create-release, create-tag-and-build]
+    permissions: {} # uses the bot's SSH key and token, never GITHUB_TOKEN
     steps:
       - name: Setup SSH key
         uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
@@ -188,13 +184,10 @@ jobs:
       - name: Update version in action.yml and public/action.yml
         run: |
           VERSION="${{ needs.create-tag-and-build.outputs.new_version }}"
-          # public/action.yml is the copy for public repositories, which can't use the private release
-          # subscribers step: both must download the same CLI version.
           for file in action.yml public/action.yml; do
             [ -f "$file" ] && sed -i "s|releases/download/v[0-9]*\.[0-9]*\.[0-9]*|releases/download/$VERSION|g" "$file"
           done
 
-          # Show the diff
           git diff
       - name: Create or update PR
         env:
@@ -203,21 +196,17 @@ jobs:
           VERSION="${{ needs.create-tag-and-build.outputs.new_version }}"
           BRANCH_NAME="chore/update-cli-version"
 
-          # Configure git with Monta Bot credentials
           git config user.name "Monta Bot"
           git config user.email "bot@monta.app"
 
-          # Check if PR already exists
           EXISTING_PR=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number' || echo "")
 
-          # Always start from main and create/update the branch
           git checkout -B "$BRANCH_NAME"
           git add action.yml
           [ -f public/action.yml ] && git add public/action.yml
           git commit -m "chore: update changelog-cli to $VERSION"
           git push origin "$BRANCH_NAME" --force
 
-          # Prepare PR body
           PR_BODY=$(cat <<EOF
           Automatically generated PR to update changelog-cli version.
 
