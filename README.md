@@ -32,7 +32,7 @@ CHANGELOG_SLACK_CHANNELS # Comma-separated list of Slack channel IDs (e.g., C02P
 CHANGELOG_JOB_URL # URL to the CI/CD job that triggered this changelog generation (shown in Slack metadata) [optional]
 CHANGELOG_TRIGGERED_BY # GitHub username of the person who triggered the job (shown in Slack metadata) [optional]
 CHANGELOG_STAGE # Deployment stage/environment (e.g., dev, staging, production) (shown in Slack metadata) [optional]
-CHANGELOG_DOCKER_IMAGE # Docker image repository URL (e.g., 077199819609.dkr.ecr.eu-west-1.amazonaws.com/geo-production) (shown in Slack metadata) [optional]
+CHANGELOG_DOCKER_IMAGE # Docker image repository URL (e.g., 123456789012.dkr.ecr.eu-west-1.amazonaws.com/my-service) (shown in Slack metadata) [optional]
 CHANGELOG_IMAGE_TAG # Current Docker image tag being deployed (e.g., commit SHA) (shown in Slack metadata) [optional]
 CHANGELOG_PREVIOUS_IMAGE_TAG # Previous Docker image tag for rollback reference (shown in Slack metadata) [optional]
 CHANGELOG_DEPLOYMENTS # JSON array of systems deployed in this release (see "Deployment metadata" below). Typically the deploy pipeline's rollout-wait output [optional]
@@ -115,7 +115,7 @@ If nothing resolves a Slack account, the contributor falls back to a GitHub prof
 ### Release Mentions
 
 People can ask to be tagged when a release ships their changes, by turning on *Release notifications* on their
-[Monta Reviews](https://reviews.vpn.monta.app/me) profile. Monta Reviews publishes their GitHub logins to
+Monta Reviews profile. Monta Reviews publishes their GitHub logins to
 `subscribers.json` on the `release-subscribers` branch of `monta-app/tool-reviews` (`{"logins": ["alice"]}`), and
 `CHANGELOG_RELEASE_SUBSCRIBERS_URL` points there by default.
 

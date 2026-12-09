@@ -164,7 +164,7 @@ class SlackExtensionsTest :
                 repoName = "test-repo",
                 repositoryUrl = "https://github.com/test-org/test-repo",
                 groupedCommitMap = emptyMap(),
-                dockerImage = "077199819609.dkr.ecr.eu-west-1.amazonaws.com/test-service",
+                dockerImage = "123456789012.dkr.ecr.eu-west-1.amazonaws.com/test-service",
                 imageTag = "04824e5bbe9884e6000de802b17e2ddeed931b88",
                 previousImageTag = "a1b2c3d4e5f6789012345678901234567890abcd"
             )

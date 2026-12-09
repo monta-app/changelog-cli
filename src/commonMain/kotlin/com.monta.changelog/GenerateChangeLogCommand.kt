@@ -95,7 +95,7 @@ class GenerateChangeLogCommand : CliktCommand() {
     )
 
     private val dockerImage: String? by option(
-        help = "Docker image repository URL (e.g., 077199819609.dkr.ecr.eu-west-1.amazonaws.com/geo-production) (optional)",
+        help = "Docker image repository URL (e.g., 123456789012.dkr.ecr.eu-west-1.amazonaws.com/my-service) (optional)",
         envvar = "CHANGELOG_DOCKER_IMAGE"
     )
 
@@ -280,7 +280,7 @@ class GenerateChangeLogCommand : CliktCommand() {
     private fun String?.valueOrNull() = if (this.isNullOrBlank()) null else this
 
     private companion object {
-        // Published by Monta Reviews (reviews.vpn.monta.app/me), where people opt in.
+        // Published by Monta Reviews, where people opt in on their profile.
         const val DEFAULT_RELEASE_SUBSCRIBERS_URL =
             "https://api.github.com/repos/monta-app/tool-reviews/contents/subscribers.json?ref=release-subscribers"
     }
