@@ -4,9 +4,6 @@ metadata:
   # Name of the project
   name: changelog-cli
   description: A Kotlin native CLI tool used for generating change logs based off commits using conventional commits
-  # Specifies the directory of the docs
-  annotations:
-    backstage.io/techdocs-ref: dir:.
   labels:
     tier: '3'
   # These links are just examples, set them to what you think is the most relevant.
