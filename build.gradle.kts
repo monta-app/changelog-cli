@@ -1,5 +1,13 @@
 import java.time.Instant
 
+buildscript {
+    dependencies {
+        constraints {
+            classpath("org.freemarker:freemarker:2.3.35")
+        }
+    }
+}
+
 plugins {
     kotlin("multiplatform") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
@@ -13,6 +21,13 @@ version = "1.8.0"
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
+}
+
+dependencies {
+    constraints {
+        add("ktlint", "ch.qos.logback:logback-classic:1.6.10")
+        add("ktlint", "ch.qos.logback:logback-core:1.6.10")
+    }
 }
 
 defaultTasks("hostBinaries")
