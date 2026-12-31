@@ -3,7 +3,7 @@ package com.monta.changelog.log
 import com.monta.changelog.git.FakeCommandExecutor
 import com.monta.changelog.git.gitLogEntry
 import com.monta.changelog.git.sorter.DateVerSorter
-import com.monta.changelog.jira.AdfNode
+import com.monta.changelog.jira.flatText
 import com.monta.changelog.model.ChangeLog
 import com.monta.changelog.model.Commit
 import com.monta.changelog.model.ConventionalCommitType
@@ -107,8 +107,6 @@ private val linkResolvers = listOf(
     LinkResolver.Jira(jiraAppName = "montaapp"),
     LinkResolver.Github(repoOwner = "monta-app", repoName = "changelog-cli")
 )
-
-private fun AdfNode.flatText(): String = (text ?: "") + (content?.joinToString("") { it.flatText() } ?: "")
 
 class ChangeLogServiceTest :
     StringSpec({

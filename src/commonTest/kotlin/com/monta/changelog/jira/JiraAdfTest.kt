@@ -29,9 +29,6 @@ private fun changeLog(
     deployedSystems = deployedSystems
 )
 
-/** All text across a node subtree, in order. */
-private fun AdfNode.flatText(): String = (text ?: "") + (content?.joinToString("") { it.flatText() } ?: "")
-
 class JiraAdfTest :
     StringSpec({
 
