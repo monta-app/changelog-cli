@@ -1,7 +1,10 @@
 package com.monta.changelog.log
 
+import com.monta.changelog.git.CommandExecutor
 import com.monta.changelog.git.CommitInfo
+import com.monta.changelog.git.GitCommandUtil
 import com.monta.changelog.git.GitService
+import com.monta.changelog.git.createCommandExecutor
 import com.monta.changelog.git.sorter.TagSorter
 import com.monta.changelog.github.GitHubService
 import com.monta.changelog.jira.AdfDocument
@@ -48,9 +51,10 @@ class ChangeLogService(
     identityResolveUrl: String? = null,
     releaseSubscribersUrl: String? = null,
     releaseSubscribers: String? = null,
+    commandExecutor: CommandExecutor = createCommandExecutor(),
 ) {
 
-    private val gitService = GitService(tagSorter, tagPattern, pathExcludePattern)
+    private val gitService = GitService(tagSorter, tagPattern, pathExcludePattern, GitCommandUtil(commandExecutor))
     private val gitHubService = GitHubService(githubToken)
     private val jiraService = if (jiraAppName != null && jiraEmail != null && jiraToken != null) {
         com.monta.changelog.jira.JiraService(jiraAppName, jiraEmail, jiraToken)

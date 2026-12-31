@@ -2,9 +2,9 @@ package com.monta.changelog.git
 
 import com.monta.changelog.util.DebugLogger
 
-internal open class GitCommandUtil {
-
-    private val commandExecutor: CommandExecutor = createCommandExecutor()
+internal open class GitCommandUtil(
+    private val commandExecutor: CommandExecutor = createCommandExecutor(),
+) {
 
     // Delimiter-based format using ASCII Record Separator (\x1E).
     // Fields: commit hash, subject, parents, author name, author email, author date, committer name, committer email, committer date
